@@ -1,5 +1,7 @@
 # ahinest/laravel-spanish
 
+[![Pruebas de compatibilidad](https://github.com/ahinest-labs/laravel-spanish/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ahinest-labs/laravel-spanish/actions/workflows/tests.yml)
+
 Traducciones en español neutro para Laravel. Incluye mensajes de autenticación, paginación, restablecimiento de contraseñas y validación, además de catálogos para operaciones empresariales y estados HTTP.
 
 ## Instalación
@@ -145,9 +147,9 @@ __('spanish::responses.forbidden', [], 'es');
 
 Composer admite PHP `^8.1` e `illuminate/support` de las ramas 10, 11, 12 y 13. El mínimo efectivo de PHP depende también de Laravel y del resto de las dependencias de la aplicación.
 
-### Verificación local
+### Pruebas locales en Windows
 
-La suite completa pasó en las siguientes combinaciones de Windows.
+La suite completa pasó en las seis combinaciones siguientes.
 
 | Laravel | PHP | Testbench | PHPUnit | Pruebas | Aserciones |
 | --- | --- | --- | --- | ---: | ---: |
@@ -162,9 +164,16 @@ El número de aserciones varía porque la suite compara los mensajes con el cat�
 
 Las pruebas aisladas de Laravel 10 y 11 requirieron excepciones de Composer por avisos de seguridad de `laravel/framework` y, en Laravel 10, de `nesbot/carbon` 2. Estas excepciones se limitan a los entornos de prueba de esas versiones y mantienen los avisos de auditoría. No las apliques en producción.
 
-### Integración continua
+### Integración continua en Linux
 
-El [workflow de Linux](.github/workflows/tests.yml) configura Laravel 10 con PHP 8.1 y 8.3, Laravel 11 y 12 con PHP 8.2 y 8.3, y Laravel 13 con PHP 8.3. Las siete combinaciones están pendientes de ejecución en GitHub Actions. Para PHP 8.1 solo se simuló la resolución de dependencias con Composer.
+Las siete combinaciones de la matriz pasaron las pruebas en Ubuntu 24.04 en la [ejecución de GitHub Actions](https://github.com/ahinest-labs/laravel-spanish/actions/runs/49601706380) del commit [`bfcc504`](https://github.com/ahinest-labs/laravel-spanish/commit/bfcc5048e4e1e3758772c01d76cd1fe3494e89e1). La combinación de Laravel 10 con PHP 8.1 se verificó únicamente en Linux.
+
+| Laravel | Versiones de PHP verificadas |
+| --- | --- |
+| 10 | 8.1 y 8.3 |
+| 11 | 8.2 y 8.3 |
+| 12 | 8.2 y 8.3 |
+| 13 | 8.3 |
 
 ## Pruebas de desarrollo
 

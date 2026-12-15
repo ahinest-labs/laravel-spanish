@@ -1,8 +1,8 @@
 # Historial de cambios
 
-## 1.0.0 — Sin publicar
+## 1.0.0 — 2026-12-15
 
-Primera versión estable prevista de `ahinest/laravel-spanish`.
+Primera versión estable de `ahinest/laravel-spanish`.
 
 ### Añadido
 
@@ -18,14 +18,15 @@ Primera versión estable prevista de `ahinest/laravel-spanish`.
 - Pruebas de integración para el descubrimiento del proveedor, la resolución de mensajes y la conservación de las claves y los parámetros de Laravel.
 - Comprobaciones de claves duplicadas, mensajes vacíos y aislamiento de los catálogos empresariales.
 - Pruebas de resolución anticipada del traductor, convivencia con otros catálogos, recuperación de publicaciones interrumpidas e instalación sin dependencias de desarrollo.
-- Matriz de siete combinaciones de Linux configurada en GitHub Actions, pendiente de ejecución.
+- Matriz de compatibilidad con Laravel 10 a 13 en GitHub Actions.
 
 ### Corregido
 
 - El proveedor registra las traducciones al resolver el traductor para que las consultas previas al arranque no dejen fuera los mensajes JSON.
 - Si falla una publicación sin `--force`, el instalador retira el archivo incompleto que acaba de crear y conserva los archivos preexistentes.
 
-### Verificado localmente
+### Compatibilidad verificada
 
-- Pasaron las 25 pruebas con PHP 8.3.37 en Laravel 10.50.5, 11.57.2, 12.77.0 y 13.47.0, y con PHP 8.2.28 en Laravel 11.57.2 y 12.77.0.
+- En Windows pasaron las 25 pruebas con PHP 8.3.37 en Laravel 10.50.5, 11.57.2, 12.77.0 y 13.47.0, y con PHP 8.2.28 en Laravel 11.57.2 y 12.77.0.
 - En las cuatro ramas se comprobó el uso sin dependencias de desarrollo, con personalizaciones parciales, publicación opcional y configuración en caché.
+- En Linux pasaron las siete combinaciones de [GitHub Actions](https://github.com/ahinest-labs/laravel-spanish/actions/runs/49601706380), incluida Laravel 10 con PHP 8.1.
