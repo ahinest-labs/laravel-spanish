@@ -1,0 +1,66 @@
+name: Pruebas de compatibilidad
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Laravel ${{ matrix.laravel }} / PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { laravel: 10, php: '8.1', testbench: 8, phpunit: '10.5' }
+          - { laravel: 10, php: '8.3', testbench: 8, phpunit: '10.5' }
+          - { laravel: 11, php: '8.2', testbench: 9, phpunit: '11.5' }
+          - { laravel: 11, php: '8.3', testbench: 9, phpunit: '11.5' }
+          - { laravel: 12, php: '8.2', testbench: 10, phpunit: '11.5' }
+          - { laravel: 12, php: '8.3', testbench: 10, phpunit: '12.5' }
+          - { laravel: 13, php: '8.3', testbench: 11, phpunit: '12.5' }
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:2
+
+      - name: Validar el paquete
+        run: composer validate --strict
+
+      # La excepción se limita al entorno efímero y mantiene los avisos de auditoría.
+      - name: Permitir las dependencias históricas necesarias para la prueba
+        if: matrix.laravel < 12
+        run: |
+          if [ "${{ matrix.laravel }}" = "10" ]; then
+            composer config --json policy.advisories.ignore '{"laravel/framework":{"on-audit":false,"reason":"Prueba aislada de Laravel 10"},"nesbot/carbon":{"on-audit":false,"reason":"Laravel 10 requiere Carbon 2"}}'
+          else
+            composer config --json policy.advisories.ignore '{"laravel/framework":{"on-audit":false,"reason":"Prueba aislada de Laravel 11"}}'
+          fi
+
+      - name: Resolver las versiones de la matriz
+        run: |
+          composer update --no-interaction --no-progress --prefer-dist \
+            --with "laravel/framework:${{ matrix.laravel }}.*" \
+            --with "orchestra/testbench:${{ matrix.testbench }}.*" \
+            --with "phpunit/phpunit:${{ matrix.phpunit }}.*"
+          composer check-platform-reqs
+
+      - name: Ejecutar la suite
+        run: composer test
+
+      - name: Comprobar la instalación sin dependencias de desarrollo
+        run: |
+          composer install --no-dev --no-interaction --no-progress --prefer-dist
+          php tests/production.php
