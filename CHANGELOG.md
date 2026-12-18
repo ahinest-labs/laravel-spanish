@@ -2,6 +2,18 @@
 
 [English](CHANGELOG.md) | [Español](CHANGELOG.es.md)
 
+## 1.0.1 - 2026-12-18
+
+### Changed
+
+- Expanded the CI matrix from seven to 13 combinations covering Laravel 10 through 13 and PHP 8.1 through 8.5. Each job checks installed versions, platform requirements, the test suite and startup without development dependencies.
+- All 13 combinations passed locally on Linux. A separate PHPUnit 13 evaluation passed on Laravel 12 and 13 with PHP 8.4 and 8.5. Testbench 9 prevents Composer from resolving PHPUnit 13 with Laravel 11.
+
+### Security
+
+- CI audits each job’s lock file and rejects unexpected advisories. Exceptions for Laravel 10 and 11 are limited to 35 `laravel/framework` advisory IDs and, on Laravel 10 only, two `nesbot/carbon` IDs. The audit still reports them.
+- Composer constraints remain unchanged. Each application must audit its own dependency resolution.
+
 ## 1.0.0 - 2026-12-15
 
 First stable release of `ahinest/laravel-spanish`.

@@ -28,14 +28,14 @@ Laravel Spanish provides neutral Spanish translations for authentication, pagina
 
 The package requires PHP `^8.1` and `illuminate/support` 10, 11, 12 or 13. It requires no PHP extensions beyond those required by its dependencies. The effective PHP minimum depends on [the Laravel version](https://laravel.com/docs/13.x/releases) and the application’s other dependencies.
 
-| Laravel | Minimum PHP for Laravel | PHP tested in GitHub Actions |
-| --- | --- | --- |
-| 10.x | 8.1 | 8.1 and 8.3 |
-| 11.x | 8.2 | 8.2 and 8.3 |
-| 12.x | 8.2 | 8.2 and 8.3 |
-| 13.x | 8.3 | 8.3 |
+| Laravel | Minimum PHP for Laravel | PHP tested locally on Linux | PHP verified in the v1.0.0 CI run |
+| --- | --- | --- | --- |
+| 10.x | 8.1 | 8.1, 8.2, 8.3 | 8.1, 8.3 |
+| 11.x | 8.2 | 8.2, 8.3, 8.4 | 8.2, 8.3 |
+| 12.x | 8.2 | 8.2, 8.3, 8.4, 8.5 | 8.2, 8.3 |
+| 13.x | 8.3 | 8.3, 8.4, 8.5 | 8.3 |
 
-The last column lists the [seven combinations verified on Linux](#continuous-integration-on-linux). Composer may allow other combinations. See also the [local results on Windows](#local-tests-on-windows).
+Composer may allow other combinations. The [Linux results](#continuous-integration-on-linux) distinguish the 13 local runs from the seven historical GitHub Actions jobs. See also the [Windows results](#local-tests-on-windows) and [security advisories](#security).
 
 ## Installation
 
@@ -219,11 +219,36 @@ Assertion counts vary because the suite compares the messages against each Larav
 
 ### Continuous integration on Linux
 
-All seven matrix combinations passed on Ubuntu 24.04 in the [GitHub Actions run](https://github.com/ahinest-labs/laravel-spanish/actions/runs/49601706380) for commit [`bfcc504`](https://github.com/ahinest-labs/laravel-spanish/commit/bfcc5048e4e1e3758772c01d76cd1fe3494e89e1). Laravel 10 with PHP 8.1 was verified only on Linux.
+The [workflow](.github/workflows/tests.yml) checks the installed versions of PHP, Laravel, Orchestra Testbench and PHPUnit, runs `composer check-platform-reqs` and audits the lock before running the suite.
+
+All 13 combinations passed locally in Linux containers with real PHP interpreters. Each ran 25 tests and verified startup after `composer install --no-dev`. Assertion counts are per combination.
+
+| Laravel | PHP | Testbench | PHPUnit | Assertions |
+| --- | --- | --- | --- | ---: |
+| 10.50.5 | 8.1.34, 8.2.37, 8.3.38 | 8.41.1 | 10.5.67 | 1141 |
+| 11.57.2 | 8.2.37, 8.3.38, 8.4.29 | 9.20.1 | 11.5.58 | 1161 |
+| 12.77.0 | 8.2.37 | 10.14.1 | 11.5.58 | 1177 |
+| 12.77.0 | 8.3.38, 8.4.29, 8.5.14 | 10.14.1 | 12.5.50 | 1177 |
+| 13.48.0 | 8.3.38, 8.4.29, 8.5.14 | 11.4.1 | 12.5.50 | 1185 |
+
+For v1.0.0, all seven combinations passed in the original [GitHub Actions run](https://github.com/ahinest-labs/laravel-spanish/actions/runs/49601706380) on Ubuntu 24.04 for commit [`bfcc504`](https://github.com/ahinest-labs/laravel-spanish/commit/bfcc5048e4e1e3758772c01d76cd1fe3494e89e1). Laravel 10 with PHP 8.1 was verified only on Linux.
+
+### Separate PHPUnit 13 evaluation
+
+The development requirements allow `^13.0`. [PHPUnit 13](https://phpunit.de/supported-versions.html) requires PHP 8.4 or later. Both tool combinations passed all 25 tests and the check without development dependencies on PHP 8.4.29 and 8.5.14.
+
+| Laravel | Testbench | PHPUnit | Assertions per interpreter |
+| --- | --- | --- | ---: |
+| 12.77.0 | 10.14.1 | 13.1.14 | 1177 |
+| 13.48.0 | 11.4.1 | 13.4.8 | 1223 |
+
+The installed versions of `orchestra/testbench-core` (10.17.2 and 11.7.1) exclude PHPUnit versions starting at 13.2 and 13.5, respectively. On Laravel 11 with PHP 8.4.29, Composer rejected PHPUnit 13 because Testbench 9 does not support it. The suite did not run in that attempt. PHPUnit 13 remains outside the 13 CI jobs.
 
 ## Security
 
-Isolated tests for Laravel 10 and 11 required Composer exceptions for security advisories affecting `laravel/framework` and, on Laravel 10, `nesbot/carbon` 2. These exceptions apply only to the test environments for those versions and keep audit warnings visible. Do not apply them in production.
+On 2026-12-18, `composer audit --locked` reported no advisories in the tested Laravel 12 and 13 environments. The Laravel 10.50.5 and 11.57.2 environments each reported 35 advisories for `laravel/framework`. Laravel 10 also reported two for `nesbot/carbon` 2.73.0 (`CVE-2026-140253` and `CVE-2026-141398`).
+
+The [workflow](.github/workflows/tests.yml) allows only the listed PKSA identifiers during dependency resolution in the affected Laravel 10 and 11 jobs. The audit still reports them and rejects unexpected advisories. Passing tests do not resolve these vulnerabilities. Keep these exceptions out of production and audit your application’s own lock file.
 
 ## Changelog
 
