@@ -2,6 +2,18 @@
 
 [English](CHANGELOG.md) | [Español](CHANGELOG.es.md)
 
+## 1.0.1 - 2026-12-18
+
+### Cambios
+
+- La matriz de CI pasa de siete a 13 combinaciones de Laravel 10 a 13 y PHP 8.1 a 8.5. Cada fila comprueba las versiones instaladas, la plataforma, la suite y el arranque sin dependencias de desarrollo.
+- Las 13 combinaciones pasaron localmente en Linux. Una evaluación independiente de PHPUnit 13 pasó con Laravel 12 y 13 en PHP 8.4 y 8.5. Testbench 9 impide resolver PHPUnit 13 con Laravel 11.
+
+### Seguridad
+
+- La CI audita el lock de cada fila y rechaza avisos inesperados. Las excepciones de Laravel 10 y 11 se limitan a 35 identificadores de `laravel/framework` y, solo en Laravel 10, dos de `nesbot/carbon`. Los avisos siguen visibles.
+- Las restricciones de Composer se mantienen. Cada aplicación debe auditar su propia resolución de dependencias.
+
 ## 1.0.0 - 2026-12-15
 
 Primera versión estable de `ahinest/laravel-spanish`.

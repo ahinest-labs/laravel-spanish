@@ -18,12 +18,24 @@ jobs:
       matrix:
         include:
           - { laravel: 10, php: '8.1', testbench: 8, phpunit: '10.5' }
+          - { laravel: 10, php: '8.2', testbench: 8, phpunit: '10.5' }
           - { laravel: 10, php: '8.3', testbench: 8, phpunit: '10.5' }
           - { laravel: 11, php: '8.2', testbench: 9, phpunit: '11.5' }
           - { laravel: 11, php: '8.3', testbench: 9, phpunit: '11.5' }
+          - { laravel: 11, php: '8.4', testbench: 9, phpunit: '11.5' }
           - { laravel: 12, php: '8.2', testbench: 10, phpunit: '11.5' }
           - { laravel: 12, php: '8.3', testbench: 10, phpunit: '12.5' }
+          - { laravel: 12, php: '8.4', testbench: 10, phpunit: '12.5' }
+          - { laravel: 12, php: '8.5', testbench: 10, phpunit: '12.5' }
           - { laravel: 13, php: '8.3', testbench: 11, phpunit: '12.5' }
+          - { laravel: 13, php: '8.4', testbench: 11, phpunit: '12.5' }
+          - { laravel: 13, php: '8.5', testbench: 11, phpunit: '12.5' }
+
+    env:
+      LARAVEL: ${{ matrix.laravel }}
+      PHP_LINE: ${{ matrix.php }}
+      TESTBENCH: ${{ matrix.testbench }}
+      PHPUNIT_LINE: ${{ matrix.phpunit }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,23 +51,95 @@ jobs:
       - name: Validar el paquete
         run: composer validate --strict
 
-      # La excepción se limita al entorno efímero y mantiene los avisos de auditoría.
-      - name: Permitir las dependencias históricas necesarias para la prueba
-        if: matrix.laravel < 12
+      - name: Limitar las excepciones a los avisos conocidos de Laravel 10 y 11
+        if: matrix.laravel == 10 || matrix.laravel == 11
         run: |
-          if [ "${{ matrix.laravel }}" = "10" ]; then
-            composer config --json policy.advisories.ignore '{"laravel/framework":{"on-audit":false,"reason":"Prueba aislada de Laravel 10"},"nesbot/carbon":{"on-audit":false,"reason":"Laravel 10 requiere Carbon 2"}}'
-          else
-            composer config --json policy.advisories.ignore '{"laravel/framework":{"on-audit":false,"reason":"Prueba aislada de Laravel 11"}}'
-          fi
+          # Excepciones temporales para la matriz antigua. Mantener los avisos en la auditoría.
+          php -r '
+              $ids = [
+                  "laravel/framework" => [
+                      "PKSA-16fm-tg19-kz9f", "PKSA-273f-gxck-7gpy", "PKSA-2jm5-zg8t-gmsk",
+                      "PKSA-3hwq-8887-7jyg", "PKSA-3x2y-3rbt-8qtd", "PKSA-4wqj-2k6d-zyg3",
+                      "PKSA-4zx3-v5y3-4kd2", "PKSA-5dj2-fd25-jhbd", "PKSA-6gnv-zb3x-x4nv",
+                      "PKSA-72qz-99bg-gc1h", "PKSA-7567-ypy7-f3yn", "PKSA-7fhc-d1t3-wccc",
+                      "PKSA-8xww-thk8-8pd2", "PKSA-9k58-88tz-n56v", "PKSA-c3qv-pyjx-rn63",
+                      "PKSA-ckqv-7yzv-gvdp", "PKSA-d5tc-s1qs-h781", "PKSA-gzfy-jkc7-87gz",
+                      "PKSA-h3t8-9js4-fnmt", "PKSA-m5cs-t1y6-qpcs", "PKSA-mdq4-51ck-6kdq",
+                      "PKSA-nbbk-znnv-3y2b", "PKSA-nrwf-drgv-dtyn", "PKSA-qvhs-ry2j-51w5",
+                      "PKSA-sgm8-1xcp-bj7c", "PKSA-sr9t-nhyt-2gqs", "PKSA-t3j2-z489-s8s7",
+                      "PKSA-ttj4-387d-f4dg", "PKSA-wc5q-4dzj-9kcd", "PKSA-xdzw-wz88-g4fr",
+                      "PKSA-xggw-63vc-6cjz", "PKSA-yxbx-3c9s-cjt9", "PKSA-z7tc-rpn4-1cc2",
+                      "PKSA-zqv1-wb2k-m778", "PKSA-zz6c-99qn-3hnd",
+                  ],
+              ];
+              if ($argv[1] === "10") {
+                  $ids["nesbot/carbon"] = ["PKSA-4m8w-st5d-6d84", "PKSA-f7y1-63y2-26n7"];
+              }
+
+              $rules = [];
+              foreach ($ids as $package => $list) {
+                  foreach ($list as $id) {
+                      $rules[$id] = ["on-audit" => false, "reason" => "Prueba aislada de Laravel $argv[1] con $package"];
+                  }
+              }
+              file_put_contents(getenv("RUNNER_TEMP")."/legacy.json", json_encode($ids, JSON_THROW_ON_ERROR));
+              echo json_encode($rules, JSON_THROW_ON_ERROR);
+          ' "$LARAVEL" > "$RUNNER_TEMP/rules.json"
+          composer config --json policy.advisories.ignore-id "$(cat "$RUNNER_TEMP/rules.json")"
 
       - name: Resolver las versiones de la matriz
         run: |
           composer update --no-interaction --no-progress --prefer-dist \
-            --with "laravel/framework:${{ matrix.laravel }}.*" \
-            --with "orchestra/testbench:${{ matrix.testbench }}.*" \
-            --with "phpunit/phpunit:${{ matrix.phpunit }}.*"
+            --with "laravel/framework:$LARAVEL.*" \
+            --with "orchestra/testbench:$TESTBENCH.*" \
+            --with "phpunit/phpunit:$PHPUNIT_LINE.*"
           composer check-platform-reqs
+
+      - name: Verificar las versiones instaladas
+        run: |
+          php -r '
+              require "vendor/autoload.php";
+              $expected = [
+                  "php" => getenv("PHP_LINE"),
+                  "laravel/framework" => getenv("LARAVEL"),
+                  "orchestra/testbench" => getenv("TESTBENCH"),
+                  "phpunit/phpunit" => getenv("PHPUNIT_LINE"),
+              ];
+              foreach ($expected as $package => $line) {
+                  $version = $package === "php" ? PHP_VERSION : Composer\InstalledVersions::getPrettyVersion($package);
+                  echo "$package $version", PHP_EOL;
+                  if (!str_starts_with(ltrim($version, "v"), "$line.")) {
+                      throw new RuntimeException("Se esperaba $package $line.*");
+                  }
+              }
+          '
+
+      - name: Auditar el lock y rechazar avisos inesperados
+        run: |
+          status=0
+          composer audit --locked --format=json > "$RUNNER_TEMP/audit.json" || status=$?
+          cat "$RUNNER_TEMP/audit.json"
+          if [ "$status" -ne 0 ]; then
+            if [ "$status" -ne 1 ] || [ "$LARAVEL" -ge 12 ]; then
+              exit "$status"
+            fi
+            php -r '
+                $dir = getenv("RUNNER_TEMP");
+                $report = json_decode(file_get_contents("$dir/audit.json"), true, 512, JSON_THROW_ON_ERROR);
+                $allowed = json_decode(file_get_contents("$dir/legacy.json"), true, 512, JSON_THROW_ON_ERROR);
+                if (empty($report["advisories"]) || !empty($report["abandoned"]) || !empty($report["filter"]) || !empty($report["cooldown"])) {
+                    exit(1);
+                }
+                foreach ($report["advisories"] as $package => $items) {
+                    foreach ($items as $item) {
+                        $id = $item["advisoryId"];
+                        if (!in_array($id, $allowed[$package] ?? [], true)) {
+                            throw new RuntimeException("Aviso inesperado en $package ($id)");
+                        }
+                    }
+                }
+            '
+          fi
 
       - name: Ejecutar la suite
         run: composer test
