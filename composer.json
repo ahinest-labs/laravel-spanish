@@ -6,6 +6,12 @@
     "support": {
         "source": "https://github.com/ahinest-labs/laravel-spanish"
     },
+    "archive": {
+        "exclude": [
+            "/AGENTS.md",
+            "/docs/ROADMAP.md"
+        ]
+    },
     "require": {
         "php": "^8.1",
         "illuminate/support": "^10.0 || ^11.0 || ^12.0 || ^13.0"

@@ -1,32 +1,34 @@
-# Historial de cambios
+# Laravel Spanish — Changelog
 
-## 1.0.0 — 2026-12-15
+[English](CHANGELOG.md) | [Español](CHANGELOG.es.md)
 
-Primera versión estable de `ahinest/laravel-spanish`.
+## 1.0.0 - 2026-12-15
 
-### Añadido
+First stable release of `ahinest/laravel-spanish`.
 
-- Descubrimiento automático de `LaravelSpanishServiceProvider` y registro del namespace de traducciones `spanish`.
-- Mensajes de autenticación, paginación, restablecimiento de contraseñas y validación en español, incluidas las reglas `array_keys` y `base64`.
-- Operaciones compartidas de creación, actualización, eliminación, restauración y búsqueda en `common`, que conserva el saludo `spanish::common.welcome`.
-- Mensajes parametrizados para usuarios, roles, permisos, organizaciones, productos, inventario, pedidos e integraciones.
-- Textos para 17 estados HTTP en `spanish::responses`.
-- Carga automática de los cuatro grupos generales y de `es.json` con prioridad para las personalizaciones de la aplicación.
-- Opción `spanish.auto_load` para desactivar la carga general y conservar el namespace `spanish`.
-- Comandos `spanish:install` y `spanish:check` para publicar archivos de forma opcional y verificar la cobertura de los mensajes y sus parámetros.
-- Pruebas del validador nativo, personalizaciones parciales, configuración en caché y publicación con y sin reemplazo.
-- Pruebas de integración para el descubrimiento del proveedor, la resolución de mensajes y la conservación de las claves y los parámetros de Laravel.
-- Comprobaciones de claves duplicadas, mensajes vacíos y aislamiento de los catálogos empresariales.
-- Pruebas de resolución anticipada del traductor, convivencia con otros catálogos, recuperación de publicaciones interrumpidas e instalación sin dependencias de desarrollo.
-- Matriz de compatibilidad con Laravel 10 a 13 en GitHub Actions.
+### Added
 
-### Corregido
+- Automatic discovery of `LaravelSpanishServiceProvider` and registration of the `spanish` translation namespace.
+- Spanish messages for authentication, pagination, password resets and validation, including the `array_keys` and `base64` rules.
+- Shared messages for creating, updating, deleting, restoring and finding resources in `common`, which retains the `spanish::common.welcome` greeting.
+- Parameterized messages for users, roles, permissions, organizations, products, inventory, orders and integrations.
+- Messages for 17 HTTP status codes in `spanish::responses`.
+- Automatic loading of the four general translation groups and `es.json`, with application overrides taking precedence.
+- The `spanish.auto_load` option to disable automatic loading of general translations while keeping the `spanish` namespace available.
+- The `spanish:install` and `spanish:check` commands for optional file publishing and verification of message coverage and parameters.
+- Tests for Laravel’s native validator, partial overrides, cached configuration and publishing with and without file replacement.
+- Integration tests for service provider discovery, message resolution and preservation of Laravel’s keys and parameters.
+- Checks for duplicate keys, empty messages and isolation of business catalogs.
+- Tests for early translator resolution, coexistence with other catalogs, recovery from interrupted publishing and installation without development dependencies.
+- A GitHub Actions compatibility matrix for Laravel 10 through 13.
 
-- El proveedor registra las traducciones al resolver el traductor para que las consultas previas al arranque no dejen fuera los mensajes JSON.
-- Si falla una publicación sin `--force`, el instalador retira el archivo incompleto que acaba de crear y conserva los archivos preexistentes.
+### Fixed
 
-### Compatibilidad verificada
+- The provider registers translations when Laravel resolves the translator so that lookups before boot do not miss JSON messages.
+- If publishing fails without `--force`, the installer removes the incomplete file it just created and preserves existing files.
 
-- En Windows pasaron las 25 pruebas con PHP 8.3.37 en Laravel 10.50.5, 11.57.2, 12.77.0 y 13.47.0, y con PHP 8.2.28 en Laravel 11.57.2 y 12.77.0.
-- En las cuatro ramas se comprobó el uso sin dependencias de desarrollo, con personalizaciones parciales, publicación opcional y configuración en caché.
-- En Linux pasaron las siete combinaciones de [GitHub Actions](https://github.com/ahinest-labs/laravel-spanish/actions/runs/49601706380), incluida Laravel 10 con PHP 8.1.
+### Verified compatibility
+
+- On Windows, all 25 tests passed with PHP 8.3.37 on Laravel 10.50.5, 11.57.2, 12.77.0 and 13.47.0, and with PHP 8.2.28 on Laravel 11.57.2 and 12.77.0.
+- All four Laravel versions were verified without development dependencies, including partial overrides, optional publishing and cached configuration.
+- On Linux, all seven [GitHub Actions](https://github.com/ahinest-labs/laravel-spanish/actions/runs/49601706380) combinations passed, including Laravel 10 with PHP 8.1.

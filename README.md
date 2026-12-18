@@ -1,28 +1,71 @@
-# ahinest/laravel-spanish
+# Laravel Spanish
 
-[![Pruebas de compatibilidad](https://github.com/ahinest-labs/laravel-spanish/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ahinest-labs/laravel-spanish/actions/workflows/tests.yml)
+[![Laravel 10.x](https://img.shields.io/badge/Laravel-10.x-red.svg)](https://laravel.com/docs/10.x)
+[![Laravel 11.x](https://img.shields.io/badge/Laravel-11.x-red.svg)](https://laravel.com/docs/11.x)
+[![Laravel 12.x](https://img.shields.io/badge/Laravel-12.x-red.svg)](https://laravel.com/docs/12.x)
+[![Laravel 13.x](https://img.shields.io/badge/Laravel-13.x-red.svg)](https://laravel.com/docs/13.x)
 
-Traducciones en español neutro para Laravel. Incluye mensajes de autenticación, paginación, restablecimiento de contraseñas y validación, además de catálogos para operaciones empresariales y estados HTTP.
+[![CI](https://github.com/ahinest-labs/laravel-spanish/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ahinest-labs/laravel-spanish/actions/workflows/tests.yml)
+[![Latest stable version](https://img.shields.io/packagist/v/ahinest/laravel-spanish)](https://packagist.org/packages/ahinest/laravel-spanish)
+[![Total downloads](https://img.shields.io/packagist/dt/ahinest/laravel-spanish)](https://packagist.org/packages/ahinest/laravel-spanish)
+[![License](https://img.shields.io/github/license/ahinest-labs/laravel-spanish)](https://github.com/ahinest-labs/laravel-spanish/blob/main/LICENSE)
 
-## Instalación
+## User guide
 
-Con el repositorio del paquete disponible en Composer, ejecuta lo siguiente desde la aplicación.
+[![English](https://img.shields.io/badge/lang-en-red.svg)](README.md)
+[![Español](https://img.shields.io/badge/lang-es-yellow.svg)](README.es.md)
+
+Laravel Spanish provides neutral Spanish translations for authentication, pagination, password resets and validation in Laravel, along with catalogs for business operations and HTTP status messages.
+
+## Features
+
+- Use general translations and literal strings without publishing files.
+- Override individual keys while keeping the remaining package messages.
+- Access ten business catalogs through the `spanish::` prefix.
+- Publish files or check general translation coverage with [Artisan](#artisan-commands).
+
+## Requirements and compatibility
+
+The package requires PHP `^8.1` and `illuminate/support` 10, 11, 12 or 13. It requires no PHP extensions beyond those required by its dependencies. The effective PHP minimum depends on [the Laravel version](https://laravel.com/docs/13.x/releases) and the application’s other dependencies.
+
+| Laravel | Minimum PHP for Laravel | PHP tested in GitHub Actions |
+| --- | --- | --- |
+| 10.x | 8.1 | 8.1 and 8.3 |
+| 11.x | 8.2 | 8.2 and 8.3 |
+| 12.x | 8.2 | 8.2 and 8.3 |
+| 13.x | 8.3 | 8.3 |
+
+The last column lists the [seven combinations verified on Linux](#continuous-integration-on-linux). Composer may allow other combinations. See also the [local results on Windows](#local-tests-on-windows).
+
+## Installation
+
+With the package repository available to Composer, run the following command from your application directory.
 
 ```sh
 composer require ahinest/laravel-spanish
 ```
 
-Laravel descubre el proveedor automáticamente. Para utilizar español como idioma predeterminado, configura `locale` en `config/app.php`. Si la aplicación lee la variable `APP_LOCALE`, basta con definirla en `.env`.
+Laravel automatically discovers `Ahinest\LaravelSpanish\LaravelSpanishServiceProvider`. If you disabled package discovery, register the provider manually in your application.
+
+## Configuration
+
+To use Spanish as the default language, set `locale` in `config/app.php`. If your application reads `APP_LOCALE`, you can set it in `.env`.
 
 ```dotenv
 APP_LOCALE=es
 ```
 
-El paquete respeta el idioma y el idioma de respaldo de la aplicación. Si usas configuración en caché, ejecuta `php artisan config:cache` después de cambiarla.
+The package respects the application’s `locale` and `fallback_locale`. The `spanish.auto_load` option is enabled by default.
 
-## Traducciones generales
+To disable automatic loading, set `SPANISH_AUTO_LOAD=false` in `.env` or set `'auto_load' => false` in `config/spanish.php`. The `spanish` namespace remains available, for example through `__('spanish::auth.password', [], 'es')`. Laravel continues to read existing application files.
 
-La carga automática está activa de forma predeterminada. Laravel puede resolver `auth`, `pagination`, `passwords`, `validation` y los textos de `es.json` sin publicar archivos.
+If your application caches configuration, run `php artisan config:cache` after making changes.
+
+## Usage and examples
+
+### General translations
+
+With the locale set to `es` and automatic loading enabled, Laravel can resolve `auth`, `pagination`, `passwords`, `validation` and the strings in `es.json` without publishing files. These examples show the default messages.
 
 ```php
 __('auth.password');
@@ -38,55 +81,9 @@ __('pagination.next', [], 'es');
 // Siguiente &raquo;
 ```
 
-Para desactivar la carga automática, establece `SPANISH_AUTO_LOAD=false` en `.env` o define `'auto_load' => false` en `config/spanish.php`. El namespace `spanish` sigue disponible, por ejemplo, con `__('spanish::auth.password', [], 'es')`. Laravel seguirá leyendo los archivos que ya existan en la aplicación.
+### Business operations
 
-### Personalización parcial
-
-Para cada clave en español tiene prioridad el texto de la aplicación. Si falta, se utiliza el del paquete. Las demás claves siguen las reglas habituales de Laravel, incluido el idioma de respaldo cuando corresponda.
-
-Puedes crear solo los archivos que necesites en la ruta que devuelve `lang_path()`. Por ejemplo, este contenido de `es/validation.php` cambia únicamente el mínimo de caracteres de una cadena.
-
-```php
-<?php
-
-return [
-    'min' => [
-        'string' => 'Usa al menos :min caracteres para :attribute.',
-    ],
-];
-```
-
-Las reglas `min.numeric`, `min.file` y `min.array` conservan sus mensajes. También puedes añadir claves propias. Para cambiar un texto literal, añade su clave original a `es.json`.
-
-```json
-{
-    "Go to page :page": "Página :page"
-}
-```
-
-## Comandos Artisan
-
-La publicación es opcional. Todos los destinos indicados son relativos a `lang_path()`.
-
-| Comando | Resultado |
-| --- | --- |
-| `php artisan spanish:install` | Copia los cuatro archivos PHP en `es/` y el archivo `es.json` en la raíz de idiomas. |
-| `php artisan spanish:install --business` | También copia los diez catálogos empresariales en `vendor/spanish/es/`. |
-| `php artisan spanish:install --force` | Reemplaza los archivos generales, incluidas las personalizaciones locales. |
-| `php artisan spanish:install --business --force` | Reemplaza tanto los archivos generales como los empresariales. |
-| `php artisan spanish:check` | Comprueba los mensajes y parámetros disponibles en español sin modificar archivos. |
-
-Sin `--force`, puedes repetir la instalación y conservar los archivos existentes. El comando indica cuáles publicó, conservó u omitió. **Con `--force` se reemplaza el archivo completo.** Si solo necesitas cambiar algunas claves, conviene mantener un archivo parcial para recibir las demás actualizaciones del paquete.
-
-`spanish:check` requiere una aplicación Laravel con `laravel/framework` instalado mediante Composer. El comando lee los catálogos originales en inglés de esa dependencia para comprobar los cuatro grupos PHP. Para el JSON usa los textos literales del paquete como referencia.
-
-La comprobación utiliza los mensajes disponibles en español sin recurrir al idioma de respaldo. Devuelve `0` si están completos y `1` si hay errores de lectura, mensajes ausentes o vacíos, o parámetros distintos. Las claves adicionales se informan sin provocar un fallo.
-
-## Operaciones empresariales
-
-Estos catálogos se consultan exclusivamente con el prefijo `spanish::`. Para personalizar el saludo `spanish::common.welcome`, por ejemplo, define la clave `welcome` en `vendor/spanish/es/common.php` dentro de la ruta de idiomas. El resto de las claves seguirá disponible.
-
-Usa `common` para las operaciones que comparten varios tipos de recursos. El parámetro `resource` recibe el nombre con su artículo, por ejemplo, `la cuenta` o `el producto`.
+These catalogs are available exclusively through the `spanish::` prefix. Use `common` for operations shared by multiple resource types. Pass the name with its article as the `resource` parameter, for example `la cuenta` or `el producto`.
 
 ```php
 __('spanish::common.updated', ['resource' => 'la cuenta'], 'es');
@@ -110,28 +107,28 @@ __('spanish::orders.status_changed', [
 // El pedido A-42 pasó de «Pendiente» a «Confirmado».
 ```
 
-| Catálogo | Uso | Ejemplo de clave | Parámetros |
+| Catalog | Purpose | Example key | Parameters |
 | --- | --- | --- | --- |
-| `common` | Operaciones compartidas | `in_use` | `resource` |
-| `users` | Cuenta y verificación de correo | `account_activated` | `user` |
-| `roles` | Asignación de roles | `assigned` | `role`, `user` |
-| `permissions` | Concesión y revocación de permisos | `granted` | `permission`, `recipient` |
-| `organizations` | Invitaciones y miembros | `already_member` | `user`, `organization` |
-| `products` | Códigos, publicación y categorías | `code_in_use` | `code` |
-| `inventory` | Movimientos y existencias | `insufficient_stock` | `product`, `available` |
-| `orders` | Artículos y seguimiento de pedidos | `confirmed` | `order` |
-| `integrations` | Conexión y sincronización con servicios externos | `sync_failed` | `service` |
+| `common` | Shared operations | `in_use` | `resource` |
+| `users` | Accounts and email verification | `account_activated` | `user` |
+| `roles` | Role assignment | `assigned` | `role`, `user` |
+| `permissions` | Granting and revoking permissions | `granted` | `permission`, `recipient` |
+| `organizations` | Invitations and membership | `already_member` | `user`, `organization` |
+| `products` | Codes, publishing and categories | `code_in_use` | `code` |
+| `inventory` | Stock movements and levels | `insufficient_stock` | `product`, `available` |
+| `orders` | Order items and tracking | `confirmed` | `order` |
+| `integrations` | Connecting and syncing with external services | `sync_failed` | `service` |
 
-## Mensajes de estado HTTP
+### HTTP status messages
 
-El catálogo `responses` proporciona textos independientes del envío de la respuesta. La aplicación elige la clave y el código HTTP. El texto de 204 puede usarse en una notificación local. La respuesta HTTP 204 debe enviarse sin cuerpo.
+The `responses` catalog provides text only. The application chooses the key and HTTP status code and sends the response. You can use the message for 204 in a local notification. An HTTP 204 response must have no body.
 
 ```php
 __('spanish::responses.forbidden', [], 'es');
 // No tienes permiso para realizar esta acción.
 ```
 
-| Estado | Clave | Estado | Clave |
+| Status | Key | Status | Key |
 | --- | --- | --- | --- |
 | 200 | `ok` | 409 | `conflict` |
 | 201 | `created` | 415 | `unsupported_media_type` |
@@ -143,15 +140,73 @@ __('spanish::responses.forbidden', [], 'es');
 | 404 | `not_found` | 504 | `gateway_timeout` |
 | 405 | `method_not_allowed` | | |
 
-## Compatibilidad
+## Partial overrides
 
-Composer admite PHP `^8.1` e `illuminate/support` de las ramas 10, 11, 12 y 13. El mínimo efectivo de PHP depende también de Laravel y del resto de las dependencias de la aplicación.
+For each Spanish key, the application’s translation takes precedence. If the key is missing, Laravel uses the package translation. Other keys follow Laravel’s usual rules, including the fallback locale where applicable.
 
-### Pruebas locales en Windows
+Create only the files you need under the directory returned by `lang_path()`. For example, put the following in `es/validation.php` to change only the message for the minimum length of a string.
 
-La suite completa pasó en las seis combinaciones siguientes.
+```php
+<?php
 
-| Laravel | PHP | Testbench | PHPUnit | Pruebas | Aserciones |
+return [
+    'min' => [
+        'string' => 'Usa al menos :min caracteres para :attribute.',
+    ],
+];
+```
+
+The `min.numeric`, `min.file` and `min.array` rules retain their messages. You can also add your own keys. To override a literal string, add its original key to `es.json`.
+
+```json
+{
+    "Go to page :page": "Página :page"
+}
+```
+
+To customize the `spanish::common.welcome` greeting, define the `welcome` key in `vendor/spanish/es/common.php` under the language directory. All other keys remain available.
+
+## Artisan commands
+
+Publishing is optional. All destinations are relative to `lang_path()`.
+
+| Command | Result |
+| --- | --- |
+| `php artisan spanish:install` | Copies the four PHP files to `es/` and `es.json` to the root of the language directory. |
+| `php artisan spanish:install --business` | Also copies the ten business catalogs to `vendor/spanish/es/`. |
+| `php artisan spanish:install --force` | Replaces the general translation files, including local customizations. |
+| `php artisan spanish:install --business --force` | Replaces both general and business translation files. |
+| `php artisan spanish:check` | Checks the available Spanish messages and parameters in the general groups and `es.json` without modifying files. |
+
+Without `--force`, you can repeat the installation and keep existing files. The command reports which files it published, preserved or skipped. **Using `--force` replaces each entire file.** If you only need to change a few keys, keep a partial file to receive package updates for the remaining keys.
+
+Publishing requires write access to the destinations. If a write fails without `--force`, the installer attempts to remove only the incomplete file it just created. It continues with the remaining files and returns `1` if any errors occurred or `0` on success. With `--force`, it rejects symbolic links at the destination.
+
+`spanish:check` requires a Laravel application with `laravel/framework` installed through Composer. The command checks the four PHP groups against that dependency’s original English catalogs. For JSON, it uses the package’s literal strings as the reference.
+
+The check uses the available Spanish messages without consulting the fallback locale. It returns `0` for complete coverage and `1` for read errors, missing or empty messages, or mismatched parameters. Parameter order may vary, but the number of occurrences must match. The command reports extra keys without failing.
+
+## Architecture
+
+`Catalogs` defines the translation path and groups shared by the provider and commands. `LaravelSpanishServiceProvider` registers the `spanish` namespace and sets up general translations when Laravel resolves the translator. This makes JSON strings available even if another provider queries the translator before `boot()`. The provider registers commands only in the console.
+
+## Development tests
+
+From the package root, install the development dependencies and run the suite.
+
+```sh
+composer install
+composer validate --strict
+composer test
+```
+
+`composer test` runs `testbench package:discover` and PHPUnit. After the suite, the [GitHub Actions matrix](.github/workflows/tests.yml) also runs `composer install --no-dev` and `php tests/production.php` to verify startup without Testbench or PHPUnit.
+
+### Local tests on Windows
+
+The full suite passed on the following six combinations.
+
+| Laravel | PHP | Testbench | PHPUnit | Tests | Assertions |
 | --- | --- | --- | --- | ---: | ---: |
 | 10.50.5 | 8.3.37 | 8.41.0 | 10.5.67 | 25 | 1141 |
 | 11.57.2 | 8.2.28 | 9.20.0 | 11.5.58 | 25 | 1161 |
@@ -160,31 +215,20 @@ La suite completa pasó en las seis combinaciones siguientes.
 | 12.77.0 | 8.3.37 | 10.14.0 | 12.5.48 | 25 | 1177 |
 | 13.47.0 | 8.3.37 | 11.4.0 | 12.5.48 | 25 | 1185 |
 
-El número de aserciones varía porque la suite compara los mensajes con el catálogo de cada versión de Laravel. También se comprobó la integración en cuatro aplicaciones sin dependencias de desarrollo, una por rama de Laravel, con PHP 8.3.37.
+Assertion counts vary because the suite compares the messages against each Laravel version’s catalog. Integration was also verified with PHP 8.3.37 in four applications without development dependencies, one per Laravel major version.
 
-Las pruebas aisladas de Laravel 10 y 11 requirieron excepciones de Composer por avisos de seguridad de `laravel/framework` y, en Laravel 10, de `nesbot/carbon` 2. Estas excepciones se limitan a los entornos de prueba de esas versiones y mantienen los avisos de auditoría. No las apliques en producción.
+### Continuous integration on Linux
 
-### Integración continua en Linux
+All seven matrix combinations passed on Ubuntu 24.04 in the [GitHub Actions run](https://github.com/ahinest-labs/laravel-spanish/actions/runs/49601706380) for commit [`bfcc504`](https://github.com/ahinest-labs/laravel-spanish/commit/bfcc5048e4e1e3758772c01d76cd1fe3494e89e1). Laravel 10 with PHP 8.1 was verified only on Linux.
 
-Las siete combinaciones de la matriz pasaron las pruebas en Ubuntu 24.04 en la [ejecución de GitHub Actions](https://github.com/ahinest-labs/laravel-spanish/actions/runs/49601706380) del commit [`bfcc504`](https://github.com/ahinest-labs/laravel-spanish/commit/bfcc5048e4e1e3758772c01d76cd1fe3494e89e1). La combinación de Laravel 10 con PHP 8.1 se verificó únicamente en Linux.
+## Security
 
-| Laravel | Versiones de PHP verificadas |
-| --- | --- |
-| 10 | 8.1 y 8.3 |
-| 11 | 8.2 y 8.3 |
-| 12 | 8.2 y 8.3 |
-| 13 | 8.3 |
+Isolated tests for Laravel 10 and 11 required Composer exceptions for security advisories affecting `laravel/framework` and, on Laravel 10, `nesbot/carbon` 2. These exceptions apply only to the test environments for those versions and keep audit warnings visible. Do not apply them in production.
 
-## Pruebas de desarrollo
+## Changelog
 
-Para ejecutar las pruebas desde la raíz del paquete, instala las dependencias de desarrollo y ejecuta la suite.
+[Release history](CHANGELOG.md)
 
-```sh
-composer install
-composer validate --strict
-composer test
-```
+## License
 
-## Licencia
-
-Las traducciones de `auth.php`, `pagination.php`, `passwords.php`, `validation.php` y `es.json` se basan en los mensajes originales de [Laravel](https://github.com/laravel/framework). El [archivo de licencia MIT](LICENSE) incluye la atribución a Taylor Otwell por esos recursos y a Ahinest por el paquete.
+The translations in `auth.php`, `pagination.php`, `passwords.php`, `validation.php` and `es.json` are based on the original [Laravel](https://github.com/laravel/framework) messages. The [MIT license file](LICENSE) credits Taylor Otwell for those resources and Ahinest for the package.
